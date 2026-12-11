@@ -60,3 +60,26 @@ def test_skips_broadcast_and_continues(monkeypatch):
     client = Client()
     assert asyncio.run(send_groups.send_all(client, "message")) == 1
     assert client.sent == len(send_groups.GROUPS) - 1
+
+
+def test_added_only_targets_exact_groups(monkeypatch):
+    class Group:
+        left = False
+    monkeypatch.setattr(send_groups, 'Chat', Group)
+
+    class Client:
+        def __init__(self): self.lookups = []
+        async def is_user_authorized(self): return True
+        async def get_entity(self, username):
+            self.lookups.append(username)
+            return Group()
+        async def send_file(self, *args, **kwargs): pass
+
+    client = Client()
+    assert asyncio.run(send_groups.send_all(client, 'message', send_groups.ADDED_GROUPS)) == 0
+    assert client.lookups == ['nseratt', 'samsung_lphone', 'GazaSouq', 'Gazaweapon56', 'wwwgazacom', 'gazaopenstore']
+    assert set(send_groups.ADDED_GROUPS).issubset(send_groups.GROUPS)
+
+
+def test_banned_group_not_scheduled():
+    assert 'GazaShop2025' not in send_groups.GROUPS
