@@ -17,8 +17,8 @@ def test_sender_sends_each_group_exact_message(monkeypatch):
             group = Group()
             group.username = username
             return group
-        async def send_message(self, entity, message, **kwargs):
-            self.sent.append((entity.username, message, kwargs))
+        async def send_file(self, entity, file, **kwargs):
+            self.sent.append((entity.username, kwargs.pop("caption"), kwargs))
     client = Client()
     assert asyncio.run(send_groups.send_all(client, "نص تجريبي")) == 0
     assert [item[0] for item in client.sent] == list(send_groups.GROUPS)
@@ -37,7 +37,7 @@ def test_restriction_stops_further_messages(monkeypatch):
         async def get_entity(self, username):
             self.lookups += 1
             return Group()
-        async def send_message(self, *args, **kwargs):
+        async def send_file(self, *args, **kwargs):
             raise errors.FloodWaitError(request=None, capture=7200)
     client = Client()
     assert asyncio.run(send_groups.send_all(client, "message")) == send_groups.RESTRICTED
@@ -56,7 +56,7 @@ def test_skips_broadcast_and_continues(monkeypatch):
         async def is_user_authorized(self): return True
         async def get_entity(self, username):
             return Channel() if username == send_groups.GROUPS[0] else Group()
-        async def send_message(self, *args, **kwargs): self.sent += 1
+        async def send_file(self, *args, **kwargs): self.sent += 1
     client = Client()
     assert asyncio.run(send_groups.send_all(client, "message")) == 1
-    assert client.sent == 3
+    assert client.sent == len(send_groups.GROUPS) - 1
