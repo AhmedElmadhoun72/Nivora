@@ -12,11 +12,13 @@ from telethon.tl.types import Channel, Chat
 GROUPS = (
     "sok_gaza", "GAZA2024SHOP1", "nseratt", "soog25", "soggaza",
     "samsung_lphone", "GazaSouq", "Gazaweapon56", "wwwgazacom",
-    "GazaShop2025", "gazaopenstore",
+    "gazaopenstore",
 )
+# GazaShop2025 rejected delivery with UserBannedInChannelError. Add it back only
+# after the account is allowed to post again; do not repeatedly send while banned.
 # A one-off delivery for the newly added groups plus the group joined later.
 ADDED_GROUPS = ("nseratt", "samsung_lphone", "GazaSouq", "Gazaweapon56",
-                "wwwgazacom", "GazaShop2025", "gazaopenstore")
+                "wwwgazacom", "gazaopenstore")
 MESSAGE_PATH = Path(__file__).resolve().parent.parent / "message.txt"
 IMAGE_PATH = Path(__file__).resolve().parent.parent / "assets" / "promo.jpg"
 # A distinct exit code lets the workflow disable itself on Telegram restrictions.
