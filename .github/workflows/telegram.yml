@@ -1,23 +1,47 @@
 name: Send Telegram message
 on:
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
-permissions: {}
+
+# The workflow disables itself if Telegram reports a sending restriction.
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: telegram-hourly
+  cancel-in-progress: false
 jobs:
-  check_configuration:
+  send:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
-      - name: Check only whether required credentials are present
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: Install Telegram client
+        run: python -m pip install 'Telethon==1.46.0'
+      - name: Send message to groups
+        id: send
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
+        shell: bash
         run: |
-          python3 - <<'PY'
-          import os
-          api_id = os.getenv('TELEGRAM_API_ID', '')
-          status = ['ID_' + ('MISSING' if not api_id else 'OK' if api_id.isdigit() else 'INVALID')]
-          for key in ('TELEGRAM_API_HASH', 'TELEGRAM_SESSION'):
-              status.append(key + ('_PRESENT' if os.getenv(key) else '_MISSING'))
-          print('::notice title=Configuration status::' + ';'.join(status))
-          PY
+          set +e
+          python scripts/send_groups.py
+          status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Disable workflow on Telegram restrictions
+        if: steps.send.outputs.status == '75'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'Telegram restricted sending. Disabling this workflow; check the account before manually re-enabling it.'
+          gh workflow disable telegram.yml --repo "$GITHUB_REPOSITORY"
+      - name: Report send failure
+        if: steps.send.outputs.status != '0'
+        run: exit 1
