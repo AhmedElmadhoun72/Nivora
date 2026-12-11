@@ -1,4 +1,5 @@
 """Send the configured message once per GitHub Actions run."""
+import argparse
 import asyncio
 import os
 import sys
@@ -8,19 +9,26 @@ from telethon import TelegramClient, errors
 from telethon.sessions import StringSession
 from telethon.tl.types import Channel, Chat
 
-GROUPS = ("sok_gaza", "GAZA2024SHOP1", "nseratt", "soog25", "soggaza")
+GROUPS = (
+    "sok_gaza", "GAZA2024SHOP1", "nseratt", "soog25", "soggaza",
+    "samsung_lphone", "GazaSouq", "Gazaweapon56", "wwwgazacom",
+    "GazaShop2025", "gazaopenstore",
+)
+# A one-off delivery for the newly added groups plus the group joined later.
+ADDED_GROUPS = ("nseratt", "samsung_lphone", "GazaSouq", "Gazaweapon56",
+                "wwwgazacom", "GazaShop2025", "gazaopenstore")
 MESSAGE_PATH = Path(__file__).resolve().parent.parent / "message.txt"
 IMAGE_PATH = Path(__file__).resolve().parent.parent / "assets" / "promo.jpg"
 # A distinct exit code lets the workflow disable itself on Telegram restrictions.
 RESTRICTED = 75
 
 
-async def send_all(client, message):
+async def send_all(client, message, groups=None):
     if not await client.is_user_authorized():
         print("Telegram session is not authorized. Create a new session secret.")
         return 1
     failed = False
-    for username in GROUPS:
+    for username in GROUPS if groups is None else groups:
         try:
             entity = await client.get_entity(username)
             is_group = isinstance(entity, Chat) or (isinstance(entity, Channel) and entity.megagroup)
@@ -46,7 +54,7 @@ async def send_all(client, message):
     return 1 if failed else 0
 
 
-async def main():
+async def main(groups=None):
     api_id = os.environ.get("TELEGRAM_API_ID", "")
     api_hash = os.environ.get("TELEGRAM_API_HASH", "")
     session = os.environ.get("TELEGRAM_SESSION", "")
@@ -65,7 +73,7 @@ async def main():
         client = TelegramClient(StringSession(session), int(api_id), api_hash, flood_sleep_threshold=0)
         try:
             await client.connect()
-            return await send_all(client, message)
+            return await send_all(client, message, groups)
         finally:
             await client.disconnect()
     except (errors.FloodError, errors.PeerFloodError):
@@ -77,4 +85,7 @@ async def main():
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    parser = argparse.ArgumentParser(description="Send the configured Telegram photo and caption")
+    parser.add_argument("--added-only", action="store_true", help="Send only to the newly added groups")
+    args = parser.parse_args()
+    sys.exit(asyncio.run(main(ADDED_GROUPS if args.added_only else None)))

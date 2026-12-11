@@ -4,6 +4,14 @@ on:
   schedule:
     - cron: '2-59/5 * * * *'
   workflow_dispatch:
+    inputs:
+      selection:
+        description: Groups to send to in a manual run
+        type: choice
+        options:
+          - all
+          - added
+        default: all
 
 permissions:
   contents: read
@@ -33,10 +41,15 @@ jobs:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
+          DELIVERY_SELECTION: ${{ inputs.selection || 'all' }}
         shell: bash
         run: |
           set +e
-          python scripts/send_groups.py
+          case "$DELIVERY_SELECTION" in
+            all) python scripts/send_groups.py ;;
+            added) python scripts/send_groups.py --added-only ;;
+            *) echo 'Invalid delivery selection'; exit 1 ;;
+          esac
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
           exit 0
