@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>ربط تليجرام | SendAuto</title></head>
+<body>
+<div id="app">
+  <header><div class="brand"><span class="brand-icon">➤</span><b>SendAuto</b></div><span class="header-label">ربط الحساب بأمان</span></header>
+  <main>
+    <div class="intro"><span class="eyebrow">خطوة واحدة تفصلك عن البدء ✨</span><h1>خلّينا نربط حسابك <span>بتليجرام</span></h1><p>أنشئ مفتاح الجلسة من متصفحك، ثم أضفه إلى GitHub لتشغيل الرسائل المجدولة.</p></div>
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-heading"><div class="circle">✈</div><div><h2>إنشاء مفتاح الجلسة</h2><p>اتبع الخطوات البسيطة بالأسفل</p></div></div>
+        <div class="steps"><div class="step active" id="stepOne"><span>١</span> بيانات الحساب</div><div class="line"></div><div class="step" id="stepTwo"><span>٢</span> التحقق</div><div class="line"></div><div class="step" id="stepThree"><span>٣</span> المفتاح</div></div>
+        <form id="startForm">
+          <label for="apiId">API ID</label><input id="apiId" type="text" inputmode="numeric" placeholder="أدخل API ID" required autocomplete="off">
+          <label for="apiHash">API Hash</label><input id="apiHash" type="password" placeholder="أدخل API Hash" required autocomplete="off" spellcheck="false">
+          <label for="phone">رقم الهاتف</label><input id="phone" dir="ltr" type="tel" placeholder="+970 ..." required autocomplete="tel">
+          <small>أدخل رقمك مع رمز الدولة، مثل +970.</small><button id="startButton" type="submit">إرسال رمز التحقق <span>←</span></button>
+        </form>
+        <form id="challengeForm" hidden>
+          <div class="verification-icon">✉</div><h3 id="challengeTitle">أدخل رمز التحقق</h3><p id="challengeHelp" class="description">افتح تليجرام وأدخل الرمز الذي وصلك.</p>
+          <label id="challengeLabel" for="challenge">رمز التحقق</label><input id="challenge" type="text" dir="ltr" autocomplete="one-time-code" required><button type="submit">تأكيد ومتابعة <span>←</span></button><button class="text-button" id="restart" type="button">العودة إلى البداية</button>
+        </form>
+        <div id="result" hidden>
+          <div class="success-icon">✓</div><h3>تم إنشاء الجلسة بنجاح!</h3><p class="description">انسخ المفتاح وأضفه في GitHub كسر باسم <b dir="ltr">TELEGRAM_SESSION</b>.</p>
+          <div class="secret-warning">🔒 المفتاح يعطي وصولًا لحسابك. لا ترسله لأي شخص أو تضعه في محادثة.</div>
+          <textarea id="session" readonly dir="ltr" aria-label="مفتاح الجلسة" spellcheck="false"></textarea><button id="copy" type="button">نسخ مفتاح الجلسة <span>⧉</span></button><a class="github-link" href="https://github.com/AhmedElmadhoun72/Nivora/settings/secrets/actions" target="_blank" rel="noopener noreferrer">الذهاب إلى أسرار GitHub ↗</a><p class="copy-help">إذا لم يعمل النسخ التلقائي، اضغط مطولًا على المفتاح وحدد «نسخ».</p>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+      </section>
+      <aside><div class="aside-icon">✦</div><h2>بياناتك تظل معك</h2><p>يتم الاتصال بتليجرام مباشرة من متصفحك. لا يرسل هذا الموقع رمز التحقق أو مفتاح الجلسة إلى خادم SendAuto.</p><div class="divider"></div><h3>كيف تستخدم المفتاح؟</h3><ol><li><span>١</span><div><b>أنشئ المفتاح</b><p>سجّل الدخول لحسابك هنا.</p></div></li><li><span>٢</span><div><b>أضفه إلى GitHub</b><p>أنشئ سرًا باسم TELEGRAM_SESSION.</p></div></li><li><span>٣</span><div><b>فعّل الإرسال</b><p>من صفحة Actions في المستودع.</p></div></li></ol><div class="mini-note">استخدم هذه الصفحة فقط إذا كنت تثق بمصدرها. يمكن لأي شخص يملك المفتاح الوصول إلى حسابك.</div></aside>
+    </div>
+    <footer>صنع لتسهيل رسائلك &nbsp; · &nbsp; SendAuto</footer>
+  </main>
+</div>
+<script type="module" src="/main.js"></script>
+</body></html>
