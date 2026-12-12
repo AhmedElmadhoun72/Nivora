@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from scripts import schedule_guard as gate
 
 
-def test_due_respects_half_hour_and_manual():
-    assert not gate.is_due(2799, 1000)
-    assert gate.is_due(2800, 1000)
+def test_due_respects_five_minutes_and_manual():
+    assert not gate.is_due(1299, 1000)
+    assert gate.is_due(1300, 1000)
     assert gate.is_due(1001, 1000, manual=True)
 
 
