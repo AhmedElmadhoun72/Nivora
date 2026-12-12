@@ -15,7 +15,7 @@ PREFIX = 'sendauto-delivery-v1-'
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / 'initial_last_delivery.txt'
 PLACEHOLDER = ROOT / '.runtime' / 'reservation.txt'
-INTERVAL = 1800
+INTERVAL = 300
 KEY_PATTERN = re.compile(r'^sendauto-delivery-v1-(\d+)-(\d+)-(\d+)$')
 
 
